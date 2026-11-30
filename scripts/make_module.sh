@@ -100,7 +100,7 @@ if [ -n "$REPO" ]; then
   "version": "$VERSION",
   "versionCode": $VCODE,
   "zipUrl": "https://github.com/$REPO/releases/download/$VERSION/$ZIP_NAME",
-  "changelog": "https://github.com/$REPO/releases/download/$VERSION/changelog.md"
+  "changelog": "https://github.com/$REPO/releases/tag/$VERSION"
 }
 EOF
 fi
