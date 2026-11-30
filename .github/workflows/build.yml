@@ -15,6 +15,10 @@ on:
         description: "Module version (empty = auto vYYYYMMDD-<sha>)"
         default: ""
         required: false
+      version_code:
+        description: "Module versionCode (empty = 100 + run number)"
+        default: ""
+        required: false
       release:
         description: "Create a GitHub Release"
         type: boolean
@@ -81,7 +85,13 @@ jobs:
           UP_SHA=$(git -C upstream rev-parse --short=7 HEAD)
           VERSION="${{ inputs.version }}"
           [ -n "$VERSION" ] || VERSION="v$(date -u +%Y%m%d)-${UP_SHA}"
-          VERSION_CODE=$(( 100 + ${{ github.run_number }} ))
+          VERSION_CODE="${{ inputs.version_code }}"
+          if [ -z "$VERSION_CODE" ]; then
+            VERSION_CODE=$(( 100 + ${{ github.run_number }} ))
+          elif ! [[ "$VERSION_CODE" =~ ^[0-9]+$ ]]; then
+            echo "::error::version_code must be a positive integer"
+            exit 1
+          fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "VERSION_NAME=$VERSION" >> "$GITHUB_ENV"
           echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"

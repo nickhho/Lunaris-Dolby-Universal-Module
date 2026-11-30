@@ -56,7 +56,7 @@ That can't work universally (every ROM has its own platform key), so:
    the key could ship an "update" to this priv-app.
 
 3. **Actions → Build Lunaris Dolby Universal → Run workflow**.
-   Inputs: upstream repo/branch, version (optional), and tick *release*.
+   Inputs: upstream repo/branch, version and versionCode (optional), and tick *release*.
    To build from the Gurinbone source, set `upstream_repo` to `Gurinbone/packages_apps_DolbyUI`.
 4. Output: an artifact plus a GitHub Release containing only
    `LunarisDolby-Universal-<version>.zip`. The APK, `update.json`, and changelog stay in the Actions
