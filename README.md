@@ -2,7 +2,7 @@
 
 **By Yudharn**
 
-A universal port of **LunarisDolby** ([packages_apps_DolbyUI](https://github.com/kingD2N/packages_apps_DolbyUI))
+A universal port of **LunarisDolby** ([yudharn/Lunaris-Dolby](https://github.com/yudharn/Lunaris-Dolby))
 as a **KernelSU / Magisk / APatch** module, so it can be installed on any ROM without being built into it.
 
 > The DolbyUI source repo is **never modified**. The workflow only *checks out* (reads) that source,
@@ -56,16 +56,15 @@ That can't work universally (every ROM has its own platform key), so:
    the key could ship an "update" to this priv-app.
 
 3. **Actions → Build Lunaris Dolby Universal → Run workflow**.
-   Inputs: upstream repo/branch, version and versionCode (optional), and tick *release*.
+   Inputs: upstream repo/branch, version (optional), and tick *release*.
    To build from the Gurinbone source, set `upstream_repo` to `Gurinbone/packages_apps_DolbyUI`.
-4. Output: an artifact plus a GitHub Release containing only
-   `LunarisDolby-Universal-<version>.zip`. The APK, `update.json`, and changelog stay in the Actions
-   artifact; the release notes still show the changelog text.
+4. Output: an artifact plus a GitHub Release containing `LunarisDolby-Universal-<version>.zip`, the APK,
+   `update.json` (used by `updateJson` in module.prop for updates from the root manager) and `changelog.md`.
 
 ## Building locally
 
 ```sh
-git clone --depth 20 https://github.com/kingD2N/packages_apps_DolbyUI upstream
+git clone --depth 20 https://github.com/yudharn/Lunaris-Dolby upstream
 bash scripts/prepare_source.sh upstream
 ./gradlew assembleRelease
 bash scripts/make_module.sh app/build/outputs/apk/release/app-release.apk v1.0 1 out
@@ -85,19 +84,6 @@ module/                       module template (customize.sh, service.sh, uninsta
 If upstream adds a new permission, `make_module.sh` **fails** until that permission is classified
 (privileged → add it to `PRIV_PERMS` so it gets whitelisted). This prevents bootloops on ROMs with
 `ro.control_privapp_permissions=enforce`.
-
-## Updating from KernelSU / Magisk
-
-Every release build writes `update.json` to the root of `main`. The installed module points
-`updateJson` at:
-
-```
-https://raw.githubusercontent.com/yudharn/Lunaris-Dolby-Universal-Module/main/update.json
-```
-
-The root manager compares `versionCode` with the installed module and offers the new release zip
-directly. No need to reinstall manually: open the module in KernelSU / Magisk / APatch and tap
-**Update**.
 
 ## Troubleshooting
 
@@ -124,7 +110,3 @@ Copyright © Paranoid Android, Lunaris AOSP, The LineageOS Project, crDroid Andr
 Licensed under Apache-2.0.
 
 Library: [AndroidHiddenApiBypass](https://github.com/LSPosed/AndroidHiddenApiBypass) (LSPosed, Apache-2.0).
-
-## License
-
-Apache License 2.0. See [LICENSE](LICENSE).
