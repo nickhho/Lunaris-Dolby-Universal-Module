@@ -66,32 +66,92 @@ else
 fi
 ui_print " "
 
-# ---------------------------------------------------------------- ROM's built-in Dolby
-# The ROM's own LunarisDolby (org.lunaris.dolby) controls the same effect -> offer to hide it.
+# ---------------------------------------------------------------- other Dolby controllers
+# Every app below drives the same global Dolby DAP effect. Running two of them at once makes
+# them overwrite each other's settings (Dolby toggling by itself, EQ/profile jumping back).
+
+LUNARIS_ROM=org.lunaris.dolby
+DAX_UI=com.dolby.daxappui
+DAX_SERVICE=com.dolby.daxservice
+MISOUND=com.miui.misound
+
+is_installed() { pm path "$1" >/dev/null 2>&1; }
+
+# Directory of the *system* copy of a package (also when it was updated into /data)
+system_dir() {
+  local p
+  for p in $(pm path "$1" 2>/dev/null | sed 's/^package://') \
+           $(dumpsys package "$1" 2>/dev/null | sed -n 's/^ *codePath=//p'); do
+    case "$p" in /data/*) continue ;; esac
+    [ "${p%.apk}" != "$p" ] && p=${p%/*}
+    echo "$p"; return 0
+  done
+  return 1
+}
+
 hide_rom_app() {
-  local apk dir target
-  apk=$(pm path "$1" 2>/dev/null | head -n1 | sed 's/^package://')
-  [ -n "$apk" ] || return 1
-  dir=${apk%/*}
+  local dir target
+  dir=$(system_dir "$1") || { ui_print "  ! $1 is not a system app, skipping"; return 1; }
   case "$dir" in
-    /data/*) ui_print "  ! $1 is installed in /data (user update), skipping"; return 1 ;;
     /system/*)     target="$MODPATH$dir" ;;
     /system_ext/*|/product/*|/vendor/*) target="$MODPATH/system$dir" ;;
     *) ui_print "  ! Unknown location $dir, skipping"; return 1 ;;
   esac
   mkdir -p "$target" && touch "$target/.replace"
   ui_print "  → $1 ($dir) will be hidden"
+  # Drop a leftover user update so the hidden system copy really goes away
+  case "$(pm path "$1" 2>/dev/null | head -n1)" in
+    package:/data/*) pm uninstall-system-updates "$1" >/dev/null 2>&1 \
+                       && ui_print "  → removed $1 updates from /data" ;;
+  esac
 }
 
-if pm path org.lunaris.dolby >/dev/null 2>&1; then
-  ui_print "- This ROM already ships LunarisDolby (org.lunaris.dolby)."
+# 1) LunarisDolby shipped by the ROM
+if is_installed $LUNARIS_ROM; then
+  ui_print "- This ROM already ships LunarisDolby ($LUNARIS_ROM)."
   ui_print "    Vol+  = hide the ROM version (recommended)"
   ui_print "    Vol-  = keep both"
   vol_key 10
   case $? in
     1) ui_print "  → Keeping the ROM version" ;;
-    *) hide_rom_app org.lunaris.dolby ;;
+    *) hide_rom_app $LUNARIS_ROM ;;
   esac
+  ui_print " "
+fi
+
+# 2) MiSound (HyperOS/MIUI or ports) - it drives Dolby through DaxService
+HAS_MISOUND=false
+if is_installed $MISOUND; then
+  HAS_MISOUND=true
+  ui_print "- MiSound ($MISOUND) detected."
+  ui_print "  It also controls Dolby (through $DAX_SERVICE)."
+  ui_print "  MiSound is NOT hidden: it also handles other Xiaomi audio features."
+  ui_print "  → Turn OFF Dolby Atmos inside MiSound to avoid conflicts."
+  if [ -n "$(getprop ro.mi.os.version.name)$(getprop ro.miui.ui.version.name)" ]; then
+    ui_print "  ! This looks like stock HyperOS/MIUI, which already has Dolby built in."
+    ui_print "    This module is meant for ROMs without a Dolby UI."
+  fi
+  ui_print " "
+fi
+
+# 3) Stock Dolby UI / service (common on custom ROMs that bundle stock Dolby)
+DAX_FOUND=""
+is_installed $DAX_UI && DAX_FOUND="$DAX_FOUND $DAX_UI"
+is_installed $DAX_SERVICE && DAX_FOUND="$DAX_FOUND $DAX_SERVICE"
+if [ -n "$DAX_FOUND" ]; then
+  ui_print "- Stock Dolby detected:$DAX_FOUND"
+  if [ "$HAS_MISOUND" = "true" ]; then
+    # MiSound depends on DaxService -> never hide it automatically
+    ui_print "  Kept, because MiSound depends on it."
+  else
+    ui_print "    Vol+  = hide stock Dolby (recommended)"
+    ui_print "    Vol-  = keep it (settings may fight each other)"
+    vol_key 10
+    case $? in
+      1) ui_print "  → Keeping stock Dolby" ;;
+      *) for p in $DAX_FOUND; do hide_rom_app "$p"; done ;;
+    esac
+  fi
   ui_print " "
 fi
 
