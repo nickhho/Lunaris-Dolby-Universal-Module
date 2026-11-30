@@ -40,15 +40,6 @@ sed -i '0,/<application\b/s##<application android:name=".DolbyUniversalApp"#' "$
 #    VibrationEffect.EFFECT_TEXTURE_TICK = 21
 grep -rl 'VibrationEffect\.EFFECT_TEXTURE_TICK' "$DST/java" | xargs -r sed -i 's/VibrationEffect\.EFFECT_TEXTURE_TICK/21 \/* VibrationEffect.EFFECT_TEXTURE_TICK (@hide) *\//g'
 
-# 7) Upstream bug: with "per-device audio memory" on, restoreSnapshot() re-applied the snapshot's
-#    on/off state. The snapshot is only saved on device change / clean service stop (not on
-#    reboot), so a stale OFF snapshot switched Dolby off on every boot and overwrote dolby_enable.
-#    Keep on/off global (dolby_enable); the snapshot still restores profile, EQ and other settings.
-DSM="$DST/java/org/lunaris/dolby/data/DeviceStateManager.kt"
-if [ -f "$DSM" ]; then
-  sed -i 's#repository\.setDolbyEnabled(enabled)#repository.applySavedState() /* universal: on/off stays global */#' "$DSM"
-fi
-
 # Verification: fail hard if upstream changed and a patch no longer applies
 fail=0
 grep -q 'sharedUserId' "$M" && { echo "!! sharedUserId is still present"; fail=1; }
@@ -56,10 +47,6 @@ grep -q 'package="' "$M" && { echo "!! package attribute is still present"; fail
 grep -q 'MODIFY_AUDIO_SETTINGS' "$M" || { echo "!! failed to insert MODIFY_AUDIO_SETTINGS"; fail=1; }
 grep -q 'org\.lunaris\.dolby\.\(summary\|fileprovider\)' "$M" && { echo "!! authorities were not replaced"; fail=1; }
 [ "$(grep -c 'DolbyUniversalApp' "$M")" = 1 ] || { echo "!! failed to insert the Application android:name"; fail=1; }
-if [ -f "$DSM" ]; then
-  grep -q 'repository\.setDolbyEnabled(enabled)' "$DSM" && { echo "!! DeviceStateManager on/off patch not applied"; fail=1; }
-  grep -q 'universal: on/off stays global' "$DSM" || echo "-- info: DeviceStateManager.restoreSnapshot changed upstream, on/off patch skipped"
-fi
 grep -q 'getDevicesForAttributes\|\.isActive' "$DST/java" -r || echo "-- info: upstream no longer uses the audio @SystemApi calls (compat extensions unused)"
 [ "$fail" = 0 ] || exit 1
 
