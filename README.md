@@ -2,7 +2,7 @@
 
 **By Yudharn**
 
-A universal port of **LunarisDolby** ([yudharn/Lunaris-Dolby](https://github.com/yudharn/Lunaris-Dolby))
+A universal port of **LunarisDolby** ([packages_apps_DolbyUI](https://github.com/kingD2N/packages_apps_DolbyUI))
 as a **KernelSU / Magisk / APatch** module, so it can be installed on any ROM without being built into it.
 
 > The DolbyUI source repo is **never modified**. The workflow only *checks out* (reads) that source,
@@ -64,7 +64,7 @@ That can't work universally (every ROM has its own platform key), so:
 ## Building locally
 
 ```sh
-git clone --depth 20 https://github.com/yudharn/Lunaris-Dolby upstream
+git clone --depth 20 https://github.com/kingD2N/packages_apps_DolbyUI upstream
 bash scripts/prepare_source.sh upstream
 ./gradlew assembleRelease
 bash scripts/make_module.sh app/build/outputs/apk/release/app-release.apk v1.0 1 out
