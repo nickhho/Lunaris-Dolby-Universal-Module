@@ -5,7 +5,7 @@ on:
     inputs:
       upstream_repo:
         description: "DolbyUI source repo (checkout only, never modified)"
-        default: "kingD2N/packages_apps_DolbyUI"
+        default: "yudharn/Lunaris_Dolby"
         required: true
       upstream_ref:
         description: "Upstream branch/tag/commit (empty = default branch)"
@@ -13,6 +13,10 @@ on:
         required: false
       version:
         description: "Module version (empty = auto vYYYYMMDD-<sha>)"
+        default: ""
+        required: false
+      version_code:
+        description: "Module versionCode (empty = 100 + run number)"
         default: ""
         required: false
       release:
@@ -38,7 +42,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  UPSTREAM_REPO: ${{ inputs.upstream_repo || 'kingD2N/packages_apps_DolbyUI' }}
+  UPSTREAM_REPO: ${{ inputs.upstream_repo || 'yudharn/Lunaris_Dolby' }}
   UPSTREAM_REF: ${{ inputs.upstream_ref || '' }}
 
 jobs:
@@ -81,7 +85,13 @@ jobs:
           UP_SHA=$(git -C upstream rev-parse --short=7 HEAD)
           VERSION="${{ inputs.version }}"
           [ -n "$VERSION" ] || VERSION="v$(date -u +%Y%m%d)-${UP_SHA}"
-          VERSION_CODE=$(( 100 + ${{ github.run_number }} ))
+          VERSION_CODE="${{ inputs.version_code }}"
+          if [ -z "$VERSION_CODE" ]; then
+            VERSION_CODE=$(( 100 + ${{ github.run_number }} ))
+          elif ! [[ "$VERSION_CODE" =~ ^[0-9]+$ ]]; then
+            echo "::error::version_code must be a positive integer"
+            exit 1
+          fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "VERSION_NAME=$VERSION" >> "$GITHUB_ENV"
           echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
@@ -161,6 +171,17 @@ jobs:
           make_latest: true
           files: |
             out/*.zip
-            out/*.apk
-            out/update.json
-            out/changelog.md
+
+      - name: Commit update.json to main
+        if: github.event_name == 'workflow_dispatch' && inputs.release
+        run: |
+          cp out/update.json update.json
+          if git diff --quiet -- update.json; then
+            echo "update.json is already up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add update.json
+          git commit -m "chore: update update.json for $VERSION"
+          git push origin HEAD:main
