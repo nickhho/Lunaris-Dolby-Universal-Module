@@ -5,7 +5,7 @@ on:
     inputs:
       upstream_repo:
         description: "DolbyUI source repo (checkout only, never modified)"
-        default: "kingD2N/packages_apps_DolbyUI"
+        default: "yudharn/Lunaris_Dolby"
         required: true
       upstream_ref:
         description: "Upstream branch/tag/commit (empty = default branch)"
@@ -42,7 +42,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  UPSTREAM_REPO: ${{ inputs.upstream_repo || 'kingD2N/packages_apps_DolbyUI' }}
+  UPSTREAM_REPO: ${{ inputs.upstream_repo || 'yudharn/Lunaris_Dolby' }}
   UPSTREAM_REF: ${{ inputs.upstream_ref || '' }}
 
 jobs:
