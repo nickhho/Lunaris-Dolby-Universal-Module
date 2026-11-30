@@ -1,0 +1,7 @@
+id=lunaris_dolby_universal
+name=Lunaris Dolby Universal
+version=@VERSION@
+versionCode=@VERSIONCODE@
+author=Yudharn
+description=Universal port of LunarisDolby (Dolby Atmos UI) as a priv-app. Requires the Dolby DAP effect in vendor, Android 13+. Credits: kingD2N, Gurinbone, Ghosuto, Pong-Development, swiitch-OFF-Lab, Lunaris AOSP, Paranoid Android.
+updateJson=@UPDATEJSON@

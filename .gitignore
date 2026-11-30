@@ -1,0 +1,13 @@
+.gradle/
+build/
+app/build/
+# Diisi otomatis oleh scripts/prepare_source.sh dari repo DolbyUI
+app/src/main/
+upstream/
+out/
+local.properties
+*.jks
+*.keystore
+.idea/
+*.iml
+.DS_Store
