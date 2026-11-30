@@ -85,6 +85,19 @@ If upstream adds a new permission, `make_module.sh` **fails** until that permiss
 (privileged → add it to `PRIV_PERMS` so it gets whitelisted). This prevents bootloops on ROMs with
 `ro.control_privapp_permissions=enforce`.
 
+## Updating from KernelSU / Magisk
+
+Every release build writes `update.json` to the root of `main`. The installed module points
+`updateJson` at:
+
+```
+https://raw.githubusercontent.com/yudharn/Lunaris-Dolby-Universal-Module/main/update.json
+```
+
+The root manager compares `versionCode` with the installed module and offers the new release zip
+directly. No need to reinstall manually: open the module in KernelSU / Magisk / APatch and tap
+**Update**.
+
 ## Troubleshooting
 
 - App force-closes on launch → the DAP effect could not be created. Check `logcat -s DolbyAudioEffect AudioFlinger`.
@@ -110,3 +123,7 @@ Copyright © Paranoid Android, Lunaris AOSP, The LineageOS Project, crDroid Andr
 Licensed under Apache-2.0.
 
 Library: [AndroidHiddenApiBypass](https://github.com/LSPosed/AndroidHiddenApiBypass) (LSPosed, Apache-2.0).
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).

@@ -164,3 +164,17 @@ jobs:
             out/*.apk
             out/update.json
             out/changelog.md
+
+      - name: Commit update.json to main
+        if: github.event_name == 'workflow_dispatch' && inputs.release
+        run: |
+          cp out/update.json update.json
+          if git diff --quiet -- update.json; then
+            echo "update.json is already up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add update.json
+          git commit -m "chore: update update.json for $VERSION"
+          git push origin HEAD:main

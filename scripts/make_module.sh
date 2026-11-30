@@ -50,7 +50,8 @@ trap 'rm -rf "$STAGE"' EXIT
 cp -r "$ROOT/module/." "$STAGE/"
 
 if [ -n "$REPO" ]; then
-  UPDATEJSON="https://github.com/$REPO/releases/latest/download/update.json"
+  # Stable endpoint: the workflow commits the latest release info to update.json on main.
+  UPDATEJSON="https://raw.githubusercontent.com/$REPO/main/update.json"
 fi
 for f in module.prop customize.sh service.sh uninstall.sh; do
   sed -i "s|@APPID@|$APP_ID|g; s|@VERSION@|$VERSION|g; s|@VERSIONCODE@|$VCODE|g" "$STAGE/$f"
